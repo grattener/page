@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fafaf8">
+  <meta name="description" content="Índice de páginas y proyectos publicados.">
+  <title>Páginas · Grattener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fafaf8;
+      --paper-2: #f0f0ee;
+      --ink: #0a0a0a;
+      --body: #252524;
+      --muted: #737373;
+      --line: #d4d4d2;
+      --blue: #002fa7;
+      --blue-soft: #d5deef;
+      --mono: "JetBrains Mono", monospace;
+      --sans: "Inter", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    a { color: inherit; }
+    .shell { width: min(1080px, calc(100% - 64px)); margin: 0 auto; }
+    .topbar { height: 76px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    .brand, .top-note, .eyebrow, .page-number, .page-path, .footer-note { font-family: var(--mono); text-transform: uppercase; letter-spacing: .13em; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 600; }
+    .brand-mark { width: 11px; height: 11px; background: var(--blue); }
+    .top-note { color: var(--muted); font-size: 10px; }
+    .intro { padding: clamp(64px, 11vw, 132px) 0 50px; }
+    .eyebrow { margin: 0 0 24px; color: var(--blue); font-size: 11px; font-weight: 600; }
+    h1 { max-width: 850px; margin: 0; font-size: clamp(58px, 11vw, 132px); font-weight: 300; letter-spacing: -.085em; line-height: .88; }
+    .intro-bottom { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-top: 42px; }
+    .intro-copy { max-width: 450px; margin: 0; color: var(--body); font-size: clamp(16px, 2vw, 20px); line-height: 1.6; }
+    .count { color: var(--muted); font: 11px var(--mono); white-space: nowrap; }
+    .rule { height: 3px; width: 100%; background: var(--blue); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; padding: 25px 0 14px; }
+    .section-title { margin: 0; color: var(--muted); font: 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+    .status { color: var(--muted); font: 10px var(--mono); letter-spacing: .08em; }
+    .status[data-state="error"] { color: #a32920; }
+    .pages { border-top: 1px solid var(--line); }
+    .page-card { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 20px; min-height: 126px; padding: 23px 8px; border-bottom: 1px solid var(--line); text-decoration: none; transition: background .18s ease, padding .18s ease; }
+    .page-card:hover, .page-card:focus-visible { padding-right: 18px; padding-left: 18px; background: var(--paper-2); outline: none; }
+    .page-number { color: var(--blue); font-size: 11px; }
+    .page-name { margin: 0 0 9px; font-size: clamp(23px, 3.2vw, 36px); font-weight: 400; letter-spacing: -.045em; }
+    .page-path { margin: 0; color: var(--muted); font-size: 10px; }
+    .page-arrow { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid var(--line); border-radius: 50%; color: var(--blue); font-size: 19px; transition: color .18s, background .18s, border-color .18s; }
+    .page-card:hover .page-arrow, .page-card:focus-visible .page-arrow { color: #fff; background: var(--blue); border-color: var(--blue); }
+    .empty { padding: 28px 0; color: var(--muted); font-size: 14px; }
+    footer { display: flex; justify-content: space-between; gap: 24px; padding: 30px 0 42px; }
+    .footer-note { margin: 0; color: var(--muted); font-size: 9px; }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 36px, 1080px); }
+      .topbar { height: 62px; }
+      .top-note { font-size: 8px; }
+      .intro { padding-top: 80px; }
+      .intro-bottom { align-items: start; flex-direction: column; gap: 18px; margin-top: 28px; }
+      .page-card { grid-template-columns: 42px minmax(0, 1fr) 38px; gap: 12px; min-height: 110px; }
+      .page-arrow { width: 36px; height: 36px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="brand" href="./" aria-label="Inicio"><span class="brand-mark" aria-hidden="true"></span><span>Grattener / Páginas</span></a>
+    <span class="top-note">Índice de proyectos</span>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="title">
+      <p class="eyebrow">Colección · 001</p>
+      <h1 id="title">Páginas<br>en línea.</h1>
+      <div class="intro-bottom">
+        <p class="intro-copy">Proyectos y presentaciones, reunidos en un solo lugar.</p>
+        <span class="count" id="count">Buscando páginas…</span>
+      </div>
+    </section>
+    <div class="rule" aria-hidden="true"></div>
+    <section aria-labelledby="list-title">
+      <div class="section-head">
+        <h2 class="section-title" id="list-title">Explorar páginas</h2>
+        <span class="status" id="status" role="status">Cargando índice</span>
+      </div>
+      <div class="pages" id="pages" aria-live="polite"></div>
+    </section>
+  </main>
+  <footer class="shell">
+    <p class="footer-note">GRATTENER · PÁGINAS PUBLICADAS</p>
+    <p class="footer-note">El índice se actualiza desde las carpetas del repositorio.</p>
+  </footer>
+  <script>
+    (() => {
+      const owner = 'grattener';
+      const repo = 'page';
+      const branch = 'main';
+      const list = document.getElementById('pages');
+      const status = document.getElementById('status');
+      const count = document.getElementById('count');
+      const normalizedPath = location.pathname.replace(/\/index\.html$/, '').replace(/\/$/, '');
+      const siteBase = normalizedPath === '' ? '' : normalizedPath;
+      const prettyName = (slug) => slug.split('/').filter(Boolean).pop()
+        .replace(/[-_]+/g, ' ').replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
+
+      function showPages(directories) {
+        list.replaceChildren();
+        directories.forEach((directory, index) => {
+          const link = document.createElement('a');
+          link.className = 'page-card';
+          link.href = `${siteBase}/${directory}/`;
+          const number = document.createElement('span');
+          number.className = 'page-number';
+          number.textContent = String(index + 1).padStart(2, '0');
+          const info = document.createElement('span');
+          const title = document.createElement('h3');
+          title.className = 'page-name';
+          title.textContent = prettyName(directory);
+          const path = document.createElement('p');
+          path.className = 'page-path';
+          path.textContent = `/${directory}/`;
+          info.append(title, path);
+          const arrow = document.createElement('span');
+          arrow.className = 'page-arrow';
+          arrow.setAttribute('aria-hidden', 'true');
+          arrow.textContent = '↗';
+          link.append(number, info, arrow);
+          list.append(link);
+        });
+        count.textContent = `${directories.length} ${directories.length === 1 ? 'página' : 'páginas'}`;
+        status.textContent = 'Índice actualizado';
+        status.dataset.state = 'ready';
+      }
+
+      function showError() {
+        count.textContent = 'Índice no disponible';
+        status.textContent = 'No se pudo actualizar';
+        status.dataset.state = 'error';
+        const message = document.createElement('p');
+        message.className = 'empty';
+        message.textContent = 'No se pudo consultar el índice del repositorio. Intenta recargar la página.';
+        list.replaceChildren(message);
+      }
+
+      fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees/${branch}?recursive=1`, {
+        headers: { Accept: 'application/vnd.github+json' }
+      })
+        .then((response) => {
+          if (!response.ok) throw new Error(`GitHub API: ${response.status}`);
+          return response.json();
+        })
+        .then((tree) => {
+          const folders = new Set();
+          for (const item of tree.tree || []) {
+            if (item.type !== 'blob' || !item.path.endsWith('/index.html')) continue;
+            folders.add(item.path.slice(0, -'/index.html'.length));
+          }
+          showPages([...folders].sort((a, b) => a.localeCompare(b, 'es')));
+        })
+        .catch(showError);
+    })();
+  </script>
+</body>
+</html>
