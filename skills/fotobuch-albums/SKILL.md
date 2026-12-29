@@ -78,6 +78,8 @@ La carpeta `references/` contiene el catálogo detallado para agentes. Cárgalo 
 
 - [Todos los comandos, argumentos y opciones del CLI](references/cli-commands.md). Incluye `add`, `build`, `rebuild`, colocación, manipulación de páginas, proyecto, estado, configuración, historial y completions.
 - [Todas las claves documentadas de configuración](references/configuration.md), con valores predeterminados, modos de portada y opciones avanzadas del solver.
+- [Revisión visual de fotos en miniatura](references/revision-visual-fotos.md): flujo para comparar colecciones grandes, seleccionar fotos variadas y ordenarlas antes del diseño.
+- [Generador de hojas y paquetes de revisión](scripts/make_contact_sheets.py): usar solo si la persona pidió revisión, comparación, selección o curaduría visual; pasar también un archivo breve de preferencias/exclusiones con `--context-file`; `--review-pack` prepara el PDF inicial y `--detail-list` arma una segunda revisión con fotos grandes que pidió el modelo externo.
 
 Consulta también estas fuentes del proyecto para confirmar comportamiento actualizado:
 
