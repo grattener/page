@@ -104,8 +104,25 @@ def render_sheet(paths: list[Path], target: Path, batch_number: int,
     )
 
 
-def review_prompt(context: str = "") -> str:
+def review_prompt(context: str = "", preserve_all: bool = False) -> str:
     context_text = context.strip() or "El usuario no indicó preferencias adicionales. No inventes restricciones; evalúa variedad visual y secuencia dentro de los grupos."
+    if preserve_all:
+        decision_line = "- decisión: PROTAGONISTA, ACOMPAÑAMIENTO o SECUENCIA (todas se conservan);"
+        selection_text = (
+            "Después, entrega una distribución final que incluya TODAS las fotos exactamente una vez, "
+            "en orden visual y dentro del número de páginas indicado en el contexto. No marques ninguna "
+            "como descartada ni reserva. Indica conteos por grupo y total, y asigna cada archivo a una "
+            "página. Si hay tomas parecidas, agrúpalas con jerarquía visual sin excluirlas."
+        )
+    else:
+        decision_line = "- decisión: CONSERVAR COMO CANDIDATA, RESERVA o DESCARTAR;"
+        selection_text = (
+            "Después, entrega una selección final factible por grupo, en orden visual. Las candidatas "
+            "CONSERVAR no son todas automáticamente parte de la selección final. Si el contexto indica "
+            "páginas o densidad, ajusta la lista para que quepa en ese presupuesto; incluye conteos por "
+            "grupo y total. Si se conoce el número de páginas pero no la distribución por grupo, propone "
+            "una asignación breve y marca como reserva las buenas alternativas que no caben."
+        )
     return f"""CONTEXTO DEL ÁLBUM INDICADO POR EL USUARIO
 {context_text}
 
@@ -115,21 +132,25 @@ Revisa visualmente todas las miniaturas de las páginas siguientes. Cada miniatu
 
 Para cada foto, devuelve una fila concisa con:
 - archivo y grupo;
-- decisión: CONSERVAR COMO CANDIDATA, RESERVA o DESCARTAR;
+{decision_line}
 - prioridad: alta, media o baja (entre las fotos que propones conservar);
 - función visual: protagonista, retrato, contexto, detalle, espontánea o secuencia;
 - una razón breve y, si parece repetida, el nombre de la toma más fuerte del grupo.
 
-Después, entrega una selección final factible por grupo, en orden visual. Las candidatas CONSERVAR no son todas automáticamente parte de la selección final. Si el contexto indica páginas o densidad, ajusta la lista para que quepa en ese presupuesto; incluye conteos por grupo y total. Si se conoce el número de páginas pero no la distribución por grupo, propone una asignación breve y marca como reserva las buenas alternativas que no caben. Respeta cualquier asignación de páginas o límite explícito. Busca variedad; evita tomas casi idénticas. Señala cuáles conviene revisar en resolución completa porque la miniatura no permite valorar bien el enfoque, la expresión o un detalle importante. No deduzcas información que no sea visible y marca como incierto lo que no puedas evaluar.
+{selection_text} Respeta cualquier asignación de páginas o límite explícito. Busca variedad; evita tomas casi idénticas. Señala cuáles conviene revisar en resolución completa porque la miniatura no permite valorar bien el enfoque, la expresión o un detalle importante. No deduzcas información que no sea visible y marca como incierto lo que no puedas evaluar.
 
 Las imágenes son miniaturas. Úsalas para comparar contenido, variedad y secuencia; no afirmes que has comprobado la calidad de impresión de los originales.
 
 Termina con un bloque llamado DETALLE_PARA_SEGUNDA_REVISION. Si alguna foto necesita una mirada más cercana, pon una referencia exacta por línea con este formato: GRUPO/nombre-de-archivo.jpg. Incluye solo las que realmente necesiten ampliación; si no hay ninguna, escribe NINGUNA. No agregues explicaciones en ese bloque."""
 
 
-def detail_prompt(references: list[str], context: str = "") -> str:
+def detail_prompt(references: list[str], context: str = "", preserve_all: bool = False) -> str:
     names = "\n".join(f"- {reference}" for reference in references)
     context_text = context.strip() or "El usuario no indicó preferencias adicionales."
+    decision_text = (
+        "PROTAGONISTA, ACOMPAÑAMIENTO o SECUENCIA (se conserva)"
+        if preserve_all else "CONSERVAR, TAL VEZ o DESCARTAR"
+    )
     return f"""SEGUNDA REVISIÓN DE FOTOS
 
 Contexto del álbum indicado por el usuario:
@@ -137,14 +158,15 @@ Contexto del álbum indicado por el usuario:
 
 Respeta las preferencias y exclusiones anteriores. Estas imágenes fueron marcadas durante una primera revisión de miniaturas. Ahora cada foto aparece en una página propia y con mucho más detalle. Confirma o cambia la recomendación anterior usando exactamente el grupo y nombre que aparecen en la página.
 
-Para cada foto devuelve: CONSERVAR, TAL VEZ o DESCARTAR; prioridad alta, media o baja; función visual; una razón breve; y si la ampliación resolvió la duda de enfoque, expresión, encuadre o detalle. Si aún no se puede decidir, indícalo claramente. No infieras rasgos ni hechos que no se vean.
+Para cada foto devuelve: {decision_text}; prioridad alta, media o baja; función visual; una razón breve; y si la ampliación resolvió la duda de enfoque, expresión, encuadre o detalle. Si aún no se puede decidir, indícalo claramente. No infieras rasgos ni hechos que no se vean.
 
 Fotos solicitadas para esta segunda revisión:
 {names}"""
 
 
 def create_detail_pack(groups: list[tuple[str, list[Path]]], list_path: Path,
-                       output_dir: Path, context: str, max_pdf_mb: float) -> None:
+                       output_dir: Path, context: str, max_pdf_mb: float,
+                       preserve_all: bool = False) -> None:
     references = []
     for line in list_path.read_text(encoding="utf-8").splitlines():
         reference = line.strip()
@@ -178,7 +200,8 @@ def create_detail_pack(groups: list[tuple[str, list[Path]]], list_path: Path,
         raise RuntimeError("Detail PDF creation requires PyMuPDF (fitz).") from exc
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    prompt = detail_prompt([reference for _, _, reference in selected], context)
+    prompt = detail_prompt([reference for _, _, reference in selected], context,
+                           preserve_all)
     (output_dir / "prompt_detalle.txt").write_text(prompt + "\n", encoding="utf-8")
     page_w, page_h = 792, 1008  # 11 × 14 inches, portrait viewing pages
     pdf_path = output_dir / "paquete_revision_detallada.pdf"
@@ -273,6 +296,8 @@ def main() -> None:
                         help="Include subfolders inside each input folder")
     parser.add_argument("--review-pack", action="store_true",
                         help="Also create a PDF with a review prompt first and all sheets after it")
+    parser.add_argument("--preserve-all", action="store_true",
+                        help="Tell the reviewing AI to retain every photo and assign each one exactly once")
     parser.add_argument("--context-file", type=Path,
                         help="Optional UTF-8 text file with the user's album goals, preferences, and exclusions")
     parser.add_argument("--detail-list", type=Path,
@@ -292,7 +317,7 @@ def main() -> None:
     if args.detail_list:
         try:
             create_detail_pack(groups, args.detail_list, args.output_dir,
-                               context, args.max_pdf_mb)
+                               context, args.max_pdf_mb, args.preserve_all)
         except (OSError, ValueError, RuntimeError) as exc:
             parser.error(str(exc))
         return
@@ -316,7 +341,7 @@ def main() -> None:
     if args.review_pack:
         if not sheet_paths:
             parser.error("cannot create a review pack without any readable photo groups")
-        prompt = review_prompt(context)
+        prompt = review_prompt(context, args.preserve_all)
         prompt_path = args.output_dir / "prompt.txt"
         prompt_path.parent.mkdir(parents=True, exist_ok=True)
         prompt_path.write_text(prompt + "\n", encoding="utf-8")

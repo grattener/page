@@ -81,6 +81,14 @@ La carpeta `references/` contiene el catálogo detallado para agentes. Cárgalo 
 - [Revisión visual de fotos en miniatura](references/revision-visual-fotos.md): flujo para comparar colecciones grandes, seleccionar fotos variadas y ordenarlas antes del diseño.
 - [Generador de hojas y paquetes de revisión](scripts/make_contact_sheets.py): usar solo si la persona pidió revisión, comparación, selección o curaduría visual; pasar también un archivo breve de preferencias/exclusiones con `--context-file`; `--review-pack` prepara el PDF inicial y `--detail-list` arma una segunda revisión con fotos grandes que pidió el modelo externo.
 
+Cuando la persona exige conservar todas las fotos y solo quiere priorizar tamaños u orden, crear el paquete con `--preserve-all`. Ese modo le pide a la IA asignar cada archivo una sola vez y no clasificar ninguno como reserva o descartado. No basta con escribir esa restricción en el contexto: el prompt normal de revisión permite descartar fotos.
+
+## Estilos de página y exportaciones de impresión
+
+- Para un fondo de página, marcos o sombras que Fotobuch no expone como opciones de configuración, conserva el asset junto al `.typ` del proyecto y edita la plantilla Typst existente. Usa el fondo de página para que cubra también el margen; dibuja sombra, marco y foto en ese orden. Genera primero una vista previa y revísala antes del release.
+- Para exportar cada hoja de un PDF final como JPG imprimible, usa `pdftoppm -jpeg -r 300 -jpegopt quality=95 <pdf-final> <carpeta-salida>/hoja`. Comprueba las dimensiones y DPI; a 22 × 14 pulgadas, 300 DPI produce 6600 × 4200 px por hoja. Verifica el número de archivos antes de asignar nombres: un rango inclusivo 06–20 corresponde a 15 hojas.
+- Usa `build release` solo cuando la persona pida el PDF final o autorice explícitamente una exportación final. Informa de las advertencias de DPI que reporte Fotobuch para imágenes colocadas grandes.
+
 Consulta también estas fuentes del proyecto para confirmar comportamiento actualizado:
 
 - [CLI Quickstart](https://github.com/EddyXorb/fotobuch/blob/main/docs/book/src/cli/quickstart.md): flujo de inicio a fin.
